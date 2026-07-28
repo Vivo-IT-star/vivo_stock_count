@@ -361,7 +361,7 @@ async function handleScan(barcode) {
             barcode: barcode,
             scanned_barcode: barcode,
         });
-        _seqMap['u:' + barcode] = ++_seqCounter;
+        _seqMap[barcode] = ++_seqCounter;
         if (r.error) {
             if ($last) $last.innerHTML = `<div class="warn">${r.error}</div>`;
         } else if (r.queued) {
@@ -374,7 +374,7 @@ async function handleScan(barcode) {
         await refreshLines();
         return;
     }
-    _seqMap['p:' + (product.product_id || product.id)] = ++_seqCounter;
+    _seqMap[product.barcode || barcode] = ++_seqCounter;
     const r = await api.scan({
         section_id: state.section.id,
         product_id: product.product_id || product.id,
@@ -538,7 +538,8 @@ async function refreshLines() {
         });
     }
 
-    const _seqOf = (row) => _seqMap[row.is_unknown ? ('u:' + row.scanned_barcode) : ('p:' + row.product_id)] || 0;
+    const _seqOf = (row) => _seqMap[row.barcode || row.scanned_barcode] || 0;
+    console.log('[newest-first] seqMap=', JSON.stringify(_seqMap), 'rowKeys=', rows.map(r => r.barcode || r.scanned_barcode));
     rows.sort((a, b) => _seqOf(b) - _seqOf(a));
 
     $list.innerHTML = '';
