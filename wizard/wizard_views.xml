@@ -93,6 +93,55 @@
         </field>
     </record>
 
+    <!-- Recon import review — upload edited recon, preview diff, apply -->
+    <record id="view_vivo_recon_import_wizard_form" model="ir.ui.view">
+        <field name="name">vivo.count.recon.import.wizard.form</field>
+        <field name="model">vivo.count.recon.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Adjusted Recon">
+                <field name="state" invisible="1"/>
+                <group invisible="state != 'upload'">
+                    <field name="upload_file" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                </group>
+                <div class="alert alert-info" role="status" invisible="state != 'upload'">
+                    Upload the edited Recon Report (.xlsx or .csv). Nothing is written —
+                    you will review a preview diff and then Apply.
+                </div>
+                <div invisible="state != 'preview'">
+                    <div class="alert alert-secondary" role="status">
+                        <field name="n_unchanged" class="oe_inline"/> unchanged ·
+                        <strong><field name="n_changed" class="oe_inline"/> changed</strong> ·
+                        <strong class="text-danger"><field name="n_attention" class="oe_inline"/> need attention</strong>.
+                        Nothing is written until you click Apply.
+                    </div>
+                    <field name="line_ids">
+                        <list create="false" delete="false" editable="bottom"
+                              decoration-danger="status == 'attention'"
+                              decoration-info="status == 'changed'">
+                            <field name="status" readonly="1"/>
+                            <field name="sku" readonly="1"/>
+                            <field name="barcode" readonly="1"/>
+                            <field name="old_qty" readonly="1"/>
+                            <field name="new_qty" readonly="1"/>
+                            <field name="reason" readonly="1"/>
+                            <field name="apply" readonly="status != 'changed'"/>
+                            <field name="product_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </div>
+                <footer>
+                    <button name="action_preview" type="object" string="Preview"
+                            class="btn-primary" invisible="state != 'upload'"/>
+                    <button name="action_apply" type="object" string="Apply Corrections"
+                            class="btn-danger" invisible="state != 'preview'"
+                            confirm="This writes the ticked corrected counts to the count lines (a snapshot is saved first). Continue?"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
     <!-- Store-level reconcile gate — mismatch / unverified check before reconcile -->
     <record id="view_vivo_session_reconcile_gate_wizard_form" model="ir.ui.view">
         <field name="name">vivo.count.session.reconcile.gate.wizard.form</field>

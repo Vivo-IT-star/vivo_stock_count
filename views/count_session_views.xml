@@ -127,6 +127,10 @@
                     <button name="action_cancel" string="Cancel" type="object" invisible="state in ('applied','cancelled')"/>
                     <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
                     <button name="action_open_recon_report" string="Recon Report" type="object" invisible="state == 'draft'"/>
+                    <button name="action_open_unknown_skus" string="Unknown SKUs" type="object" invisible="state == 'draft'"/>
+                    <button name="action_open_recon_import" string="Import Adjusted Recon" type="object" invisible="state not in ('review','counted')"/>
+                    <button name="action_mark_recon_reviewed" string="Mark Reviewed" type="object" invisible="state not in ('review','counted') or recon_reviewed"/>
+                    <field name="recon_reviewed" invisible="1"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,counted,review,approved,applied"/>
                 </header>
                 <sheet>

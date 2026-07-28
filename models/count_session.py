@@ -102,6 +102,13 @@ class VivoCountSession(models.Model):
         copy=False,
         tracking=True,
     )
+    recon_reviewed = fields.Boolean(
+        string="Reconciliation Reviewed",
+        copy=False,
+        tracking=True,
+        help="Set when the auditor has reviewed the (optionally re-imported) "
+             "reconciliation. A review status only — it posts no stock.",
+    )
 
     sections_total = fields.Integer(compute="_compute_section_counts", store=True)
     sections_reconciled = fields.Integer(compute="_compute_section_counts", store=True)
@@ -1080,6 +1087,42 @@ class VivoCountSession(models.Model):
             "domain": [("session_id", "=", self.id)],
             "context": {"search_default_filter_counted": 1},
         }
+
+    def action_open_recon_import(self):
+        """Upload an edited Recon Report to review/apply corrected counts. Opens
+        the import wizard — nothing is written until Apply (preview first)."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Import Adjusted Recon — %s") % self.name,
+            "res_model": "vivo.count.recon.import.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_session_id": self.id},
+        }
+
+    def action_open_unknown_skus(self):
+        """Merged unknown-SKU report — reuses the recon report (one row per
+        scanned_barcode, summed across racks, with rack breakdown), filtered to
+        this session's unknowns. Exportable via Actions -> Export."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Unknown SKUs — %s") % self.name,
+            "res_model": "vivo.count.recon.report",
+            "view_mode": "list,form",
+            "domain": [("session_id", "=", self.id), ("is_unknown", "=", True)],
+        }
+
+    def action_mark_recon_reviewed(self):
+        """Mark the reconciliation reviewed/approved — a STATUS only. No stock
+        moves (posting stays on action_apply)."""
+        self.ensure_one()
+        self.recon_reviewed = True
+        self.message_post(
+            body=_("Reconciliation marked reviewed by %s.") % self.env.user.name
+        )
+        return True
 
     def action_open_approval_wizard(self):
         """Open the approval preview wizard — blockers + band + line summary."""
