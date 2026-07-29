@@ -16,9 +16,6 @@ import { api, drainQueue } from './api.js';
 import { idb, uuid4 } from './idb.js';
 import { attachHardwareScanner, cameraAvailable, startCameraScan } from './scanner.js';
 
-let _seqCounter = 0;
-const _seqMap = {};
-
 const $main = document.getElementById('app-main');
 const $footer = document.getElementById('footer-text');
 const $queue = document.getElementById('queue-badge');
@@ -361,7 +358,6 @@ async function handleScan(barcode) {
             barcode: barcode,
             scanned_barcode: barcode,
         });
-        _seqMap[barcode] = ++_seqCounter;
         if (r.error) {
             if ($last) $last.innerHTML = `<div class="warn">${r.error}</div>`;
         } else if (r.queued) {
@@ -374,7 +370,6 @@ async function handleScan(barcode) {
         await refreshLines();
         return;
     }
-    _seqMap[product.barcode || barcode] = ++_seqCounter;
     const r = await api.scan({
         section_id: state.section.id,
         product_id: product.product_id || product.id,
@@ -537,10 +532,6 @@ async function refreshLines() {
             pending: pend.qty,
         });
     }
-
-    const _seqOf = (row) => _seqMap[row.barcode || row.scanned_barcode] || 0;
-    console.log('[newest-first] seqMap=', JSON.stringify(_seqMap), 'rowKeys=', rows.map(r => r.barcode || r.scanned_barcode));
-    rows.sort((a, b) => _seqOf(b) - _seqOf(a));
 
     $list.innerHTML = '';
     let total = 0;
