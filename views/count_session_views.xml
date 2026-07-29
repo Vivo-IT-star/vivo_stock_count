@@ -120,7 +120,7 @@
                     <button name="action_start" string="Start Count" type="object" class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_submit_for_review" string="Submit for Review" type="object" class="btn-primary" invisible="state not in ('in_progress','counted')"/>
                     <button name="action_open_reconcile_wizard" string="Reconcile Store" type="object" class="btn-primary" invisible="state != 'review' or sections_outstanding == 0"/>
-                    <button name="action_open_approval_wizard" string="Review &amp; Approve" type="object" class="btn-primary" invisible="state != 'review' or sections_outstanding != 0"/>
+                    <button name="action_open_approval_wizard" string="Review &amp; Approve" type="object" class="btn-primary" invisible="1"/>
                     <button name="action_open_bounce_wizard" string="Bounce Sections" type="object" invisible="state != 'review'"/>
                     <field name="sections_outstanding" invisible="1"/>
                     <button name="action_apply" string="Post to Inventory" type="object" class="btn-primary" invisible="state != 'approved'"/>

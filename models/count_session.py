@@ -652,6 +652,8 @@ class VivoCountSession(models.Model):
             # performs, so the field never silently defaults to the scanner.
             session.reviewer_id = self.env.user.id
             session._maybe_auto_advance_to_counted()
+            if session.state == "review":
+                session.write({"state": "approved"})
         return True
 
     def action_open_reconcile_wizard(self):
