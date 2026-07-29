@@ -691,10 +691,6 @@ class VivoCountSession(models.Model):
         (blank/0) — surfaced as a softer advisory, not a mismatch."""
         self.ensure_one()
         _pct, ready, _out = self._store_reconcile_readiness()
-        mismatch = ready.filtered(lambda s: s._mismatch_gate_triggered())
-        unverified = ready.filtered(lambda s: (s.physical_total_qty or 0.0) <= 0)
-        if not mismatch and not unverified:
-            return None
         return {
             "type": "ir.actions.act_window",
             "name": _("Store Reconcile — Count Check"),

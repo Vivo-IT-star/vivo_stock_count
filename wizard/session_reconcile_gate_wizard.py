@@ -38,6 +38,12 @@ class VivoCountSessionReconcileGateWizard(models.TransientModel):
     unverified_names = fields.Char(readonly=True)
     unverified_count = fields.Integer(readonly=True)
     reject_warning = fields.Char(compute="_compute_reject_warning")
+    summary_skus = fields.Integer(readonly=True, string="SKUs Counted")
+    summary_net_variance = fields.Float(readonly=True, string="Net Variance (units)")
+    summary_cost_value = fields.Monetary(readonly=True, string="Variance @ Cost")
+    summary_retail_value = fields.Monetary(readonly=True, string="Variance @ Retail")
+    summary_unknown_count = fields.Integer(readonly=True, string="Unknown SKUs")
+    currency_id = fields.Many2one(related="session_id.currency_id", readonly=True)
 
     @api.model
     def default_get(self, fields_list):
@@ -68,6 +74,12 @@ class VivoCountSessionReconcileGateWizard(models.TransientModel):
         ]
         res["unverified_names"] = ", ".join(unverified.mapped("name"))
         res["unverified_count"] = len(unverified)
+        recon = self.env["vivo.count.recon.report"].search([("session_id", "=", session.id)])
+        res["summary_skus"] = len(recon.filtered(lambda r: not r.is_unknown and r.counted))
+        res["summary_net_variance"] = sum(recon.mapped("variance"))
+        res["summary_cost_value"] = sum(recon.mapped("total_cost_price"))
+        res["summary_retail_value"] = sum(recon.mapped("total_retail_price"))
+        res["summary_unknown_count"] = len(recon.filtered("is_unknown"))
         return res
 
     @api.depends("mismatch_line_ids")

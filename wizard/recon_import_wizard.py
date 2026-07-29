@@ -182,6 +182,7 @@ class VivoCountReconImportWizard(models.TransientModel):
             raise UserError(_("Preview the file before applying."))
         self._snapshot()  # SNAPSHOT FIRST — reversible, never overwritten
         applied = 0
+        touched_sections = self.env["vivo.count.section"].browse()
         for line in self.line_ids.filtered(
             lambda l: l.status == "changed" and l.apply and l.product_id
         ):
@@ -195,7 +196,13 @@ class VivoCountReconImportWizard(models.TransientModel):
             # equals the corrected value.
             lines[0].counted_qty = line.new_qty
             (lines - lines[0]).write({"counted_qty": 0.0})
+            touched_sections |= lines.mapped("section_id")
             applied += 1
+        if touched_sections:
+            touched_sections.env.flush_all()
+            touched_sections.invalidate_recordset(["scan_total_qty"])
+            for sec in touched_sections:
+                sec.physical_total_qty = sec.scan_total_qty
         self.session_id.message_post(
             body=_("Recon import applied by %(u)s — %(n)s corrected line(s); "
                    "%(a)s row(s) flagged for attention.")
